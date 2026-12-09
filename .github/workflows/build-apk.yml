@@ -39,6 +39,26 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Align Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project/RustScheduleAndroid/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }""",
+              1
+          )
+          p.write_text(s)
+          PY
       - name: Build APK
         run: gradle --no-daemon -p project/RustScheduleAndroid assembleDebug
 
